@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>The gold coin button</title>
-<meta name="claude:search" content="An interactive 3D toy of a cartoon coin machine: a glossy red dome button on a steel spring, bolted to a metal plate with a chute. Press the button and one gold coin pops out, flips through the air and lands on the desk. Hold to hammer it and bury the desk in coins. Hand-inked look with wobbling pen lines, hatching and a light shaft; drag to orbit, scroll to zoom.">
+<meta name="claude:search" content="An interactive 3D coin pusher game in a hand-inked cartoon style. Hold a glossy red dome button on a steel spring to wind up power, let go to shoot a gold coin from its chute into an arcade coin pusher, aim with the pointer, and push coins and big star coins over the edge to win.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Press the button, get a gold coin. Hold it down and bury the desk.">
+<meta name="description" content="Hold the big red button, let go, and shoot gold coins into the coin pusher. Push them over the edge to win.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The gold coin button">
-<meta property="og:description" content="Press the button, get a gold coin. Hold it down and bury the desk.">
+<meta property="og:description" content="Hold the big red button, let go, and shoot gold coins into the coin pusher. Push them over the edge to win.">
 <meta property="og:url" content="https://oggyiu.github.io/gold-coin-button/">
 <meta property="og:image" content="https://oggyiu.github.io/gold-coin-button/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#5a5d37;color:var(--paper)}
 body{font:22px/1.1 "Covered By Your Grace","Bradley Hand","Segoe Print",cursive;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none;cursor:grab;outline:0}
 canvas.on{cursor:pointer}canvas.drag{cursor:grabbing}
 .hud,nav button{text-shadow:-1.5px -1.5px 0 var(--ink),1.5px -1.5px 0 var(--ink),-1.5px 1.5px 0 var(--ink),1.5px 1.5px 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink)}
 .hud{position:fixed;pointer-events:none;filter:url(#boil)}
@@ -39,6 +39,30 @@ nav button{font:inherit;color:inherit;background:none;border:0;min-width:44px;mi
 nav button:hover{color:var(--paper)}
 nav button[aria-pressed=true]{color:var(--paper);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:#c62d1f}
 nav button:focus-visible{outline:3px solid var(--paper);outline-offset:-3px;border-radius:10px}
+#tally small{display:block;font-size:20px;opacity:.85}
+#tally b.bump{animation:bump .32s cubic-bezier(.2,1.9,.4,1)}
+@keyframes bump{40%{scale:1.22;rotate:-3deg}}
+#pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#pops span{position:absolute;translate:-50% -50%;font-size:40px;color:#ffe38a;white-space:nowrap;animation:pop .9s ease-out forwards}
+#pops span.big{font-size:84px;animation-duration:1.7s}
+#pops span.miss{font-size:26px;color:#d8c58f}
+@keyframes pop{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.15}30%{scale:1}100%{opacity:0;translate:-50% -190%}}
+@media(prefers-reduced-motion:reduce){#pops span{animation-name:fade}#tally b.bump{animation:none}}
+@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+#guide{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;filter:url(#boil)}
+#guide.on{opacity:1}
+#guide circle{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+#gauge{position:fixed;left:0;top:0;width:24px;height:min(200px,38vh);border:3px solid var(--ink);border-radius:13px;background:#2c2015;pointer-events:none;opacity:0;transition:opacity .1s;filter:url(#boil);box-shadow:0 0 0 2px #f2e4b466;--p:0%;--bed:8%;--shelf:66%;--over:86%}
+#gauge.on{opacity:1}
+#gauge i,#gauge em{position:absolute;left:0;right:0}
+#gauge i.bed{bottom:var(--bed);height:calc(var(--shelf) - var(--bed));background:#6d5a3c}
+#gauge i.shelf{bottom:var(--shelf);height:calc(var(--over) - var(--shelf));background:#b48a22}
+#gauge i.over{bottom:var(--over);top:0;background:#7d1c14;border-radius:10px 10px 0 0}
+#gauge i.fill{bottom:0;left:5px;right:5px;height:var(--p);background:#f2e4b4;border-radius:5px;box-shadow:0 0 0 2px var(--ink)}
+#gauge[data-z="2"] i.fill{background:#ffd83a}
+#gauge[data-z="3"] i.fill{background:#ff5136}
+#gauge em{left:30px;right:auto;font-style:normal;font-size:19px;line-height:1;white-space:nowrap;translate:0 50%;text-shadow:-1.5px -1.5px 0 var(--ink),1.5px -1.5px 0 var(--ink),-1.5px 1.5px 0 var(--ink),1.5px 1.5px 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink)}
+#gauge em.short{bottom:calc(var(--bed) / 2)}#gauge em.bed{bottom:calc((var(--bed) + var(--shelf)) / 2)}#gauge em.shelf{bottom:calc((var(--shelf) + var(--over)) / 2);color:#ffe38a}#gauge em.over{bottom:calc((var(--over) + 100%) / 2)}
 #press:focus-visible{outline:3px solid var(--paper);outline-offset:9px;border-radius:50% 50% 12% 12%/88% 88% 18% 18%}
 #press{position:fixed;left:50%;top:50%;width:0;height:0;border:0;padding:0;background:none;color:transparent;font-size:0;pointer-events:none;border-radius:50%}
 #fail{position:fixed;inset:0;display:none;place-content:center;text-align:center;padding:24px;font-size:28px}
@@ -51,12 +75,15 @@ nav button:focus-visible{outline:3px solid var(--paper);outline-offset:-3px;bord
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<div id="tally" class="hud off"><b id="n">0</b><span id="unit">gold coins</span></div>
-<p id="hint" class="hud"><span id="ht">Press the button</span><svg viewBox="0 0 120 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5C22 34 62 42 113 27M94 15l20 12-15 17"/></svg></p>
-<button id="press">Press the button</button>
+<div id="pops" class="hud" aria-hidden="true"></div>
+<svg id="guide" aria-hidden="true"></svg>
+<div id="gauge" aria-hidden="true"><i class="bed"></i><i class="shelf"></i><i class="over"></i><i class="fill"></i><em class="bed">field</em><em class="shelf">shelf</em><em class="over">too far</em></div>
+<div id="tally" class="hud off"><b id="n">0</b><span id="unit">gold coins won</span><small id="shotsN">0 shots</small></div>
+<p id="hint" class="hud"><span id="ht">Hold, then let go</span><svg viewBox="0 0 120 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5C22 34 62 42 113 27M94 15l20 12-15 17"/></svg></p>
+<button id="press">Shoot a coin into the pusher</button>
 <nav>
   <div id="shots" role="group" aria-label="Camera"></div>
-  <div><button id="snd" aria-pressed="true">Sound</button><button id="clr">Sweep the desk</button></div>
+  <div><button id="snd" aria-pressed="true">Sound</button><button id="clr">Start over</button></div>
 </nav>
 <div id="fail">This toy needs WebGL 2, which this browser has turned off.</div>
 <div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
@@ -74,8 +101,11 @@ const D={
   rimH:.165, domeR:.906, domeUp:.646, domeDown:.386,
   tubeR:.165, tubeIn:.124, tubeL:1.02, tubeTilt:37.5*Math.PI/180, tubeYaw:12*Math.PI/180, tubeX:.96, tubeZ:-.17,
   coinR:.31, coinT:.074,
-  desk:{x0:-2.7,x1:6.4,z0:-3.0,z1:6.6,t:.62}, floor:-10, wall:21
+  desk:{x0:-2.7,x1:10.6,z0:-3.0,z1:6.6,t:.62}, floor:-10, wall:21
 };
+/* The coin pusher, out along the chute.  Its numbers were tuned in a headless copy of the physics: the zones a shot can reach, and about a coin back for each one that stays on. */
+const P={zc:D.tubeZ,hw:1.86,fx:3.7,bed:.9,sh:.4,mid:5.95,amp:.46,period:3.4,wx:7.15,wall:1.85,bx:8.5,railX:5.5,trayX:2.4,len:2,
+  vmin:7.6,vmax:18.2,load:60,star:1.6,worth:10,aimMax:.36};
 const COLLAR=D.plateH+D.collarH;                 // the spring stands on this
 const TOP=COLLAR+D.springUp+D.rimH+D.domeUp;     // crown of the dome at rest
 const PI=Math.PI,TAU=PI*2;
@@ -176,7 +206,7 @@ function mat(id,frag,extra={},vert=VSTD,opt={}){
   return new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{...U,uId:{value:id},uAg:{value:.1},...extra},vertexShader:VHEAD+vert,fragmentShader:FHEAD+frag,side:THREE.DoubleSide,...opt});
 }
 /* IDs: low numbers are scenery. An inked outline goes wherever two IDs meet. */
-const ID={floor:1,base:2,desk:3,panel:4,plate:10,collar:11,spring:12,rim:13,dome:14,tube:15,bolt:16,skin:20,nail:21,sleeve:22,coin:32};
+const ID={floor:1,base:2,desk:3,panel:4,plate:10,collar:11,spring:12,rim:13,dome:14,tube:15,bolt:16,cab:17,bed:18,shelf:19,skin:20,nail:21,sleeve:22,wall:23,rail:24,lip:25,sign:26,house:27,tray:28,coin:32};
 
 /* ================================================================
    Geometry helpers
@@ -484,6 +514,8 @@ const deskTop=`
     float ds=length(max(q,0.));
     c*=1.-.50*exp(-ds*4.2);
     c*=1.-.72*sat(under(vW,false));
+    vec2 q2=abs(vW.xz-vec2(${((P.fx+P.bx)/2).toFixed(3)},${P.zc.toFixed(3)}))-vec2(${((P.bx-P.fx)/2).toFixed(3)},${(P.hw+.14).toFixed(3)});
+    c*=1.-.45*exp(-length(max(q2,0.))*4.);
   }`;
 box(ID.desk,dw,dk.t,dd,dcx,-dk.t/2,dcz,boxFrag(deskTop,`
   h=max(h,pen(vec2(p.y*1.15,p.x*6.5),2.,.055,1.)*top);
@@ -510,6 +542,71 @@ box(ID.desk,dw,dk.t,dd,dcx,-dk.t/2,dcz,boxFrag(deskTop,`
    for(const e of[-1,1]){const c=add(new THREE.CapsuleGeometry(.08,.3,4,8),hnd);c.rotation.z=PI/2;c.position.set(x0-.24,yy+dh*.18,pz+e*.75)}}
  box(ID.panel,x1-x0-.6,ph,.12,(x0+x1)/2,bot,z1-.3-pw-.1,panel);
 }
+/* ================================================================
+   The coin pusher: a red cabinet, a shelf that slides, a scraper wall
+   ================================================================ */
+const shelfFront=t=>P.mid+P.amp*Math.sin(t*TAU/P.period);
+const outer=P.hw+.14;                                                   // half-width outside the rails
+const paint=`l=tone(n)*.92+mo*.14+dot(vW,uR)*.012;
+  vec3 c=mix(${rgb(0x45100f)},${rgb(0xb02c20)},sat(l*1.35-.18));
+  c=mix(c,c*1.2+vec3(.05,.02,.0),smoothstep(.07,.03,b)*.8);`;
+const paintHatch=`h=max(h,pen(vec2(p.y*2.1,p.x*13.),sd,.30,.95*smoothstep(.62,.25,l)));h=max(h,pen(vec2(p.x*.5,p.y*9.),sd+3.,.07,.8));`;
+/* dark under any coin lying on it */
+const under_=`float s=0.;for(int i=0;i<8;i++){float a=float(i)*2.399,r=.06+.035*float(i);s+=sat((textureLod(uHt,htUv(vW.xz+vec2(cos(a),sin(a))*r),0.).r*6.375-vW.y-.015)*16.);}`;
+box(ID.cab,P.bx-P.fx,P.bed,outer*2,(P.fx+P.bx)/2,P.bed/2,P.zc,boxFrag(paint+`
+  if(vM.x<-.5){float band=smoothstep(.015,.0,abs(p.y-.17)-.07);c=mix(c,${rgb(0xe9d49c)},band);
+    float d=abs(fract(p.x/.62)-.5)*.62;c=mix(c,${rgb(0xe9d49c)},smoothstep(.012,.0,d+abs(p.y+.12)-.11));}
+  if(vM.y>.5){                                                          /* the playfield */
+    c=mix(${rgb(0x2b231d)},${rgb(0x5d4c3b)},sat(.40+mo*.5+dot(vW,uR)*.025));
+    ${under_}
+    c*=1.-.66*s/8.;l=.5;}`,paintHatch));
+box(ID.lip,.09,.085,outer*2+.01,P.fx+.035,P.bed-.04,P.zc,boxFrag(`l=.62+.3*dot(n,uR)+.2*n.y+mo*.1;vec3 c=mix(${rgb(0x7a5a22)},${rgb(0xf0d68a)},sat(l));`,''));
+
+/* the shelf slides under the scraper */
+const shelfObj=new THREE.Group();world3.add(shelfObj);shelfObj.position.set(shelfFront(0)+P.len/2,P.bed+P.sh/2,P.zc);
+box(ID.shelf,P.len,P.sh,(P.hw-.006)*2,0,0,0,boxFrag(`
+  l=.50+.16*dot(n,uR)+.14*n.y+.08*dot(n,uF)+mo*.14;
+  vec3 c=metal(l);
+  if(vM.x<-.5){float u=fract((p.x+p.y*1.1)*2.3),st=smoothstep(.02,.06,u)*smoothstep(.54,.50,u);c=mix(${rgb(0x2a1a10)},${rgb(0xe6b32c)},st)*(.9+mo*.3);}
+  if(vM.y>.5){${under_}c*=1.-.55*s/8.;}`,`h=max(h,pen(vec2(p.x*1.6,p.y*19.),sd,.08,.9)*step(.5,abs(vM.y)));`),shelfObj,.1);
+box(ID.lip,.07,.06,(P.hw-.006)*2-.03,-P.len/2+.03,P.sh/2-.028,0,boxFrag(`l=.66+.3*dot(n,uR)+.2*n.y;vec3 c=mix(${rgb(0x8d6a28)},${rgb(0xf6dd90)},sat(l));`,''),shelfObj);
+
+{const y0=P.bed+P.sh+.016,h=P.wall-y0;                                  // the scraper
+ box(ID.wall,.25,h,P.hw*2,P.wx+.125,y0+h/2,P.zc,boxFrag(`l=.36+.14*dot(n,uR)+.12*n.y+mo*.16;vec3 c=metal(l);
+   if(vM.x<-.5){vec2 g=vec2(fract(p.x/.62)-.5,p.y/.62);float d=length(g*.62)-.055;c=mix(c,metal(.85),smoothstep(.012,.0,d));}`,
+   `h=max(h,pen(vec2(p.y*1.4,p.x*9.),sd,.22,.9));`),world3,.08);}
+box(ID.house,P.bx-P.wx-.25,P.wall-P.bed,outer*2,(P.wx+.25+P.bx)/2,(P.wall+P.bed)/2,P.zc,boxFrag(paint+`
+  if(vM.y>.5){float d=max(abs(p.x+.1)-.16,abs(p.y)-${(P.hw*.82).toFixed(2)});c=mix(c,vec3(.10,.04,.02),smoothstep(.02,-.02,d));}`,paintHatch));
+
+/* rails: posts and a rod, so the coins show through */
+{const m=boxFrag(`l=.55+.3*dot(n,uR)+.18*n.y+mo*.1;vec3 c=metal(l);`,''),len=P.wx+.25-P.railX;
+ for(const s of[-1,1]){const z=P.zc+s*(P.hw+.07);
+   box(ID.rail,len,.08,.1,P.railX+len/2,P.bed+.66,z,m);
+   for(const x of[P.railX+.05,(P.railX+P.wx)/2,P.wx+.1])box(ID.rail,.09,.66,.09,x,P.bed+.33,z,m);
+   box(ID.rail,.12,2.55-P.wall,.12,P.bx-.16,(P.wall+2.55)/2,P.zc+s*1.45,m);}
+ /* a low tray on the desk catches the winnings */
+ const t=boxFrag(`l=.46+.2*dot(n,uR)+.2*n.y+mo*.16;vec3 c=metal(l);`,`h=max(h,pen(vec2(p.x*2.,p.y*19.),sd,.1,.8));`);
+ box(ID.tray,.1,.16,P.hw*2+.16,P.trayX,.08,P.zc,t);
+ for(const s of[-1,1])box(ID.tray,P.fx-P.trayX,.16,.08,(P.fx+P.trayX)/2,.08,P.zc+s*(P.hw+.04),t);
+ box(ID.tray,P.fx-P.trayX-.1,.012,P.hw*2,(P.fx+P.trayX)/2+.05,.006,P.zc,boxFrag(`l=.30+mo*.2;vec3 c=metal(l);
+   if(vM.y>.5)c=mix(c,vec3(.07,.04,.025),smoothstep(.27,.22,abs(fract(vL.z*2.6)-.5))*smoothstep(.012,.04,b));`,''));}
+
+/* the sign, lettered on a canvas once the hand-drawn face arrives */
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=286;
+const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.NoColorSpace;signTex.anisotropy=8;
+function paintSign(){const g=signCanvas.getContext('2d');
+  g.fillStyle='#e8d29a';g.fillRect(0,0,1024,286);
+  g.lineJoin='round';g.strokeStyle='#8e1c18';g.lineWidth=26;g.strokeRect(20,20,984,246);
+  g.strokeStyle='#2a140c';g.lineWidth=6;g.strokeRect(46,46,932,194);
+  g.font='158px "Covered By Your Grace","Bradley Hand","Segoe Print",cursive';g.textAlign='center';g.textBaseline='middle';
+  g.lineWidth=18;g.strokeText('GOLD PUSHER',512,152,830);g.fillStyle='#c2291c';g.fillText('GOLD PUSHER',512,152,830);
+  signTex.needsUpdate=true;dirty=true}
+box(ID.sign,.1,.92,3.3,P.bx-.16,2.98,P.zc,`uniform sampler2D uSign;uniform vec3 uSize;
+void main(){vec3 n=normalize(vN),c;float h=0.;
+  if(vM.x<-.5){vec2 u=vec2(vL.z/uSize.z+.5,vL.y/uSize.y+.5);c=texture(uSign,u+(nz(u*vec2(3.,1.)+uBoil*.137).rg-.5)*.004).rgb*(.90+.18*nz(u*vec2(1.6,.5)).r);h=pen(vec2(vL.z*3.,vL.y*34.),3.,.06,.8);}
+  else c=mix(${rgb(0x45100f)},${rgb(0xb02c20)},sat(.3+.6*dot(n,uKey)));
+  emit(ink(c,h),n);}`).material.uniforms.uSign={value:signTex};
+
 const wallCut={uCut:{value:D.wall}};
 const floorMesh=add(new THREE.PlaneGeometry(120,120).rotateX(-PI/2),mat(ID.floor,`
 uniform float uCut;
@@ -652,7 +749,8 @@ const MAXC=coarse?340:680;
 const coinG=(()=>{const R=D.coinR,h=D.coinT/2,i=R*.82,e=.0085;
   return rev([[0,h-e],[i,h-e],[i+.012,h],[R-.010,h],[R,h-.010],[R,-h+.010],[R-.010,-h],[i+.012,-h],[i,-h+e],[0,-h+e]].reverse(),coarse?30:40)})();
 const coinMat=mat(ID.coin,`
-flat in vec3 vC;flat in float vS;
+flat in vec3 vC;flat in float vS,vKind;
+float star(vec2 p,float r,float rf){const vec2 k1=vec2(.809016994,-.587785252),k2=vec2(-.809016994,-.587785252);p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=r;vec2 ba=rf*vec2(.587785252,.809016994)-vec2(0.,1.);float h=clamp(dot(p,ba)/dot(ba,ba),0.,r);return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}
 void main(){
   vec3 n=normalize(vN),E=normalize(cameraPosition-vW);if(dot(n,E)<0.)n=-n;
   float R=length(vL.xz)/${D.coinR.toFixed(3)},a=atan(vL.z,vL.x),seed=vS*31.;
@@ -682,15 +780,19 @@ void main(){
     h=max(h,pen(vec2(a*1.6+seed,R*19.),seed,.22,.8)*smoothstep(.55,.75,R));
     h=max(h,pen(vec2((q.x*.6+q.y*.8)*1.7,(q.x*.8-q.y*.6)*6.),seed+4.,.12,.7)*step(R,.7)*.6);
   }
+  if(vKind>.5&&!edge&&abs(vM.y)>.5){
+    float d=star(vL.xz/${D.coinR.toFixed(3)},.62,.48),aa=fwidth(d)+1e-4;
+    c=mix(c,mix(${rgb(0xa81f14)},${rgb(0xf05a32)},sat(.5+.6*dot(n,uKey)+q.x*.3)),sat(.5-d/aa));
+    h=max(h,sat(uPen*1.3-abs(d)/aa+.5));}
   bool flr=vW.y<-5.;
   float bu=vAg>.45?0.:buried(vW,flr);
   c=mix(c,c*vec3(.78,.50,.30),sat(bu*1.5));
   c*=1.-.16*sat(bu);
   c=mix(c,vec3(.33,.16,.03),h*.88);
   emit(c,n);
-}`,{},`in float k;in vec3 aux;flat out vec3 vC;flat out float vS;
+}`,{},`in float k;in vec3 aux;flat out vec3 vC;flat out float vS,vKind;
 void main(){
-  mat3 m=mat3(instanceMatrix);vL=position;vM=normal;vK=k;vId=aux.x;vAg=aux.y;vS=fract(aux.x*.61803);
+  mat3 m=mat3(instanceMatrix);vL=position;vM=normal;vK=k;vId=aux.x;vAg=aux.y;vKind=aux.z;vS=fract(aux.x*.61803);
   vC=instanceMatrix[3].xyz;
   vec3 n=mat3(cross(m[1],m[2]),cross(m[2],m[0]),cross(m[0],m[1]))*normal;
   put((instanceMatrix*vec4(position,1.)).xyz,normalize(n+vec3(0.,1e-6,0.)));
@@ -819,19 +921,20 @@ const smear=new THREE.Mesh(new THREE.PlaneGeometry(1,1),smearMat);smear.frustumC
 const deg=PI/180;
 /* yaw 0 looks at the machine side-on, chute to the right. w,h: what has to fit in frame. */
 const SHOTS={
+  play:{name:'Play',yaw:-52,pitch:27,t:[3.55,1.35,-.2],w:8.6,h:6.7,beam:.07},
+  pusher:{name:'Pusher',yaw:-90,pitch:38,t:[5.1,.95,P.zc],w:5.0,h:4.7},
+  side:{name:'Side',yaw:0,pitch:13,t:[3.75,1.6,P.zc],w:9.8,h:5.2,fov:16,beam:.075},
   close:{name:'Close-up',yaw:-24,pitch:8.5,t:[.10,1.62,0],w:2.4,h:2.85,beam:-.015},
-  machine:{name:'Machine',yaw:62,pitch:7,t:[1.30,.88,-.20],w:4.1,h:4.0},
-  side:{name:'Side',yaw:0,pitch:-3,t:[.80,1.46,0],w:4.6,h:3.5,fov:11,beam:.075},
-  room:{name:'Room',yaw:47,pitch:7,t:[2.3,-2.75,1.7],w:17,h:18.6,fov:22}
+  room:{name:'Room',yaw:38,pitch:10,t:[4.0,-2.6,1.6],w:20,h:19,fov:22}
 };
+/* a phone held upright looks straight down the line of fire */
+const TALL={play:{yaw:-90,pitch:41,t:[3.95,.8,P.zc],w:4.6,h:8.2},pusher:{w:4.5,h:6},side:{w:9.2,h:8}};
 const cam={yaw:-24*deg,pitch:15*deg,dist:8,fov:30,beam:.02,t:V(.1,1.4,0)},goal={yaw:0,pitch:0,dist:8,fov:30,beam:.02,t:V()};
 let shot='close',userCam=false;
 const aspect=()=>innerWidth/innerHeight;
 const fit=s=>{const k=Math.tan((s.fov||30)*deg/2);return Math.max(s.h/2/k,s.w/2/(k*aspect()))};
-const heapShot={w:7.4,h:5.3,t:[2.35,.72,.10],pitch:11},tallShot={w:3.0,h:3.6,t:[2.0,.95,-.10],pitch:11,yaw:88},tallHeap={w:4.7,h:5.6,t:[2.6,.55,-.12],pitch:17,yaw:88};
-function framing(k){const s=SHOTS[k];if(k!=='machine')return s;
-  const g=ss(9,110,total),v=ss(1.15,.75,aspect()),mx=(a,b,t)=>({w:mix(a.w,b.w,t),h:mix(a.h,b.h,t),pitch:mix(a.pitch,b.pitch,t),yaw:mix(a.yaw,b.yaw,t),t:a.t.map((q,i)=>mix(q,b.t[i],t))});
-  return{...s,...mx(mx(s,{...heapShot,yaw:s.yaw},g),mx(tallShot,tallHeap,g),v)}}
+function framing(k){const s=SHOTS[k],a=TALL[k],v=ss(1.15,.7,aspect());if(!a||!v)return s;const m=(x,y)=>y===undefined?x:mix(x,y,v);
+  return{...s,yaw:m(s.yaw,a.yaw),pitch:m(s.pitch,a.pitch),w:m(s.w,a.w),h:m(s.h,a.h),t:s.t.map((q,i)=>m(q,a.t?.[i]))}}
 function setShot(k,cut){const s=framing(k);shot=k;goal.yaw=s.yaw*deg;goal.pitch=s.pitch*deg;goal.dist=fit(s);goal.fov=s.fov||30;goal.beam=s.beam??.05;goal.t.set(...s.t);
   while(goal.yaw-cam.yaw>PI)cam.yaw+=TAU;while(goal.yaw-cam.yaw<-PI)cam.yaw-=TAU;
   if(cut||calm){cam.yaw=goal.yaw;cam.pitch=goal.pitch;cam.dist=goal.dist;cam.fov=goal.fov;cam.beam=goal.beam;cam.t.copy(goal.t);jumped=true}markShot()}
@@ -871,107 +974,161 @@ const snd={on:true,ac:null,last:0,asked:-1e9,
   clank(){if(!this.ok())return;this.hiss(1650,1.3,.60,.055);this.hiss(4200,.6,.42,.045);this.hiss(9500,.4,.34,.04);for(const f of[1222,1520,1685])this.tone(f*rr(.98,1.02),.06,.07);this.tone(70,.25,.07)},
   ring(){if(!this.ok())return;const p=rr(.97,1.035);this.tone(1567*p,.040,.85);this.tone(4950*p,.055,.85);this.tone(8096*p,.13,.80)},
   boing(){if(!this.ok())return;const p=rr(.9,1.1);this.hiss(900,1.2,.10,.05);this.tone(240*p,.05,.16,0,330*p,'triangle');this.tone(3100*p,.012,.2)},
+  creak(p){if(!this.ok())return;const f=150+500*p;this.tone(f*rr(.98,1.02),.045+.035*p,.05,0,f*1.2,'triangle');this.hiss(1400+2600*p,2,.07+.10*p,.025)},
+  fling(p){if(!this.ok())return;this.tone(170+150*p,.07+.08*p,.22,0,400+360*p,'triangle');this.hiss(700+1600*p,1,.08+.18*p,.11)},
+  win(n){if(!this.ok())return;const f=1175*Math.pow(2,Math.min(n,9)/12);this.tone(f,.085,.32);this.tone(f*1.5,.05,.42,.05);this.hiss(7000,.6,.10,.03)},
+  jackpot(){if(!this.ok())return;[784,988,1175,1568,1976,2349].forEach((f,i)=>{this.tone(f,.11,.5,i*.085);this.tone(f*2,.04,.3,i*.085)});this.hiss(7000,.5,.14,.45,.1)},
+  gone(){if(!this.ok())return;this.tone(150,.16,.18,0,62);this.hiss(420,.8,.10,.08)},
   clink(v=1){if(!this.ok())return;const n=performance.now();if(n-this.last<22)return;this.last=n;const p=rr(.9,1.1);v=clamp(v,.08,1);
     this.tone(5513*p,.085*v,.17);this.tone(8979*p,.085*v,.20);this.tone(11025*p,.07*v,.13);this.hiss(6500,.5,.34*v,.030);this.tone(1900*p,.03*v,.05)}
 };
 
 /* ================================================================
-   Coin physics.  Rapier arrives in the background; until it does
-   (or if it can't) coins still fly, stack and heap by themselves.
+   Coins and the pusher.  Rapier arrives in the background; until it
+   does (or if it can't) coins still fly and heap by themselves.
    ================================================================ */
-const G=42,STACK=7;
-const C=Array.from({length:MAXC},()=>({on:false,p:V(),q:new THREE.Quaternion(),body:null,ag:0,born:0,v:V(),mode:'',s:1,sq:1,ax:V(0,1,0)}));
-let total=0,cursor=0,stacked=0,quiet=0,R=null,phys=null;
-const spot=mouth.clone().add(V(Math.cos(D.tubeYaw)*1.55,0,-Math.sin(D.tubeYaw)*1.55));spot.y=0;     // where a coin comes down
+const G=42,KEEP=coarse?28:40;
+const C=Array.from({length:MAXC},()=>({on:false,p:V(),q:new THREE.Quaternion(),body:null,ag:0,born:0,v:V(),mode:'',s:1,sq:1,ax:V(0,1,0),kind:0,prize:false,bed:false,rest:0,air:false,shot:false,live:false,sink:false}));
+let total=0,won=0,serial=0,cursor=0,quiet=0,clock=0,warm=0,streak=0,lastWin=-9,R=null,phys=null,shelfBody=null,loaded=false;
+const starDue=[];
+const spot=V(3.0,0,P.zc);                                                // where coins land when there's no engine to roll them
+const Y=V(0,1,0),tv=V();
+const dirOf=a=>V(Math.cos(D.tubeTilt)*Math.cos(a),Math.sin(D.tubeTilt),-Math.cos(D.tubeTilt)*Math.sin(a));
+/* in the tube a coin lies in the plane of the tube, edge first */
+const tubeQof=d=>{const n=d.clone().cross(Y).normalize();n.multiplyScalar(.72).addScaledVector(n.clone().cross(d),.69).normalize();return new THREE.Quaternion().setFromUnitVectors(Y,n)};
+const flat=(a,n=Y)=>new THREE.Quaternion().setFromUnitVectors(Y,n).multiply(new THREE.Quaternion().setFromAxisAngle(Y,a));
+const aim={t:0,v:0};                                                     // where the chute is asked to point, and where it points (radians)
+function pointChute(){const d=dirOf(aim.v);tubeDir.copy(d);mouth.copy(tubeBase).addScaledVector(d,D.tubeL);tubeObj.quaternion.setFromUnitVectors(Y,d)}
+pointChute();
+
 async function loadPhysics(){
   const m=await import('rapier');const L=m.default?.init?m.default:m;await L.init();
   const w=new L.World({x:0,y:-G,z:0});w.timestep=1/60;w.integrationParameters.numSolverIterations=6;
-  const fix=(d,x,y,z,q,f=.55)=>{const b=w.createRigidBody(L.RigidBodyDesc.fixed().setTranslation(x,y,z).setRotation(q||{x:0,y:0,z:0,w:1}));w.createCollider(d.setFriction(f).setRestitution(.18),b)};
+  const fix=(d,x,y,z,q,f=.55,r=.18)=>{const b=w.createRigidBody(L.RigidBodyDesc.fixed().setTranslation(x,y,z).setRotation(q||{x:0,y:0,z:0,w:1}));w.createCollider(d.setFriction(f).setRestitution(r),b)};
+  const slab=(x0,x1,y0,y1,z0,z1,f,r=.12)=>fix(L.ColliderDesc.cuboid((x1-x0)/2,(y1-y0)/2,Math.abs(z1-z0)/2),(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,null,f,r);
   fix(L.ColliderDesc.cuboid(dw/2,dk.t/2,dd/2),dcx,-dk.t/2,dcz);
   fix(L.ColliderDesc.cuboid(60,2,60),0,D.floor-2,0,null,.7);
   fix(L.ColliderDesc.cuboid(plateLen/2,D.plateH/2,D.plateZ),(D.plateX0+D.plateX1)/2,D.plateH/2,0);
   fix(L.ColliderDesc.cylinder(D.springUp/2+.03,.7),0,COLLAR+D.springUp/2,0);
   fix(L.ColliderDesc.cylinder(D.rimH/2,1.02),0,COLLAR+D.springUp+D.rimH/2,0,null,.2);
   fix(L.ColliderDesc.ball(.96),0,COLLAR+D.springUp+D.rimH+D.domeUp-.96,0,null,.1);
-  {const c=tubeBase.clone().addScaledVector(tubeDir,D.tubeL/2-.05),q=tubeObj.quaternion;fix(L.ColliderDesc.cylinder(D.tubeL/2-.05,D.tubeR),c.x,c.y,c.z,{x:q.x,y:q.y,z:q.z,w:q.w},.2)}
+  {const c=tubeBase.clone().addScaledVector(dirOf(0),D.tubeL/2-.05),q=new THREE.Quaternion().setFromUnitVectors(Y,dirOf(0));fix(L.ColliderDesc.cylinder(D.tubeL/2-.05,D.tubeR),c.x,c.y,c.z,{x:q.x,y:q.y,z:q.z,w:q.w},.2)}
   {const H=-D.floor-dk.t;fix(L.ColliderDesc.cuboid(dw/2-.55,H*.4,dd/2-.6),dcx,-dk.t-H*.4,dcz)}
+  /* the pusher */
+  slab(P.fx,P.bx,0,P.bed,P.zc-outer,P.zc+outer,.36);                                             // cabinet and playfield
+  for(const s of[-1,1])slab(P.railX,P.wx+.25,P.bed,P.bed+.7,P.zc+s*P.hw,P.zc+s*outer,.2);        // rails
+  slab(P.wx,P.wx+.25,P.bed+P.sh+.016,P.wall,P.zc-P.hw,P.zc+P.hw,.1);                             // scraper
+  slab(P.trayX-.05,P.trayX+.05,0,.16,P.zc-P.hw-.08,P.zc+P.hw+.08,.5);
+  for(const s of[-1,1])slab(P.trayX,P.fx,0,.16,P.zc+s*P.hw,P.zc+s*(P.hw+.08),.5);
+  shelfBody=w.createRigidBody(L.RigidBodyDesc.kinematicPositionBased().setTranslation(shelfFront(clock)+P.len/2,P.bed+P.sh/2,P.zc));
+  w.createCollider(L.ColliderDesc.cuboid(P.len/2,P.sh/2,P.hw-.006).setFriction(.5).setRestitution(.05),shelfBody);
   R=L;phys=w;
   for(const c of C)if(c.on&&c.mode==='rest')embody(c);
+  if(!loaded)fill();
 }
 function embody(c,v,w){
   if(!phys)return;
-  const d=R.RigidBodyDesc.dynamic().setTranslation(c.p.x,c.p.y,c.p.z).setRotation({x:c.q.x,y:c.q.y,z:c.q.z,w:c.q.w}).setLinearDamping(.12).setAngularDamping(.9).setCcdEnabled(!!v);
+  const k=c.kind?P.star:1;
+  const d=R.RigidBodyDesc.dynamic().setTranslation(c.p.x,c.p.y,c.p.z).setRotation({x:c.q.x,y:c.q.y,z:c.q.z,w:c.q.w}).setLinearDamping(v?0:.2).setAngularDamping(.9).setCcdEnabled(!!v);
   if(v)d.setLinvel(v.x,v.y,v.z).setAngvel({x:w.x,y:w.y,z:w.z});
   c.body=phys.createRigidBody(d);
-  phys.createCollider(R.ColliderDesc.roundCylinder(D.coinT/2-.008,D.coinR-.008,.008).setFriction(.42).setRestitution(.22).setDensity(8),c.body);
-  c.mode='body';if(!v&&!c.loose)c.body.sleep();c.loose=false;
+  phys.createCollider(R.ColliderDesc.roundCylinder(D.coinT*k/2-.008,D.coinR*k-.008,.008).setFriction(.42).setRestitution(.18).setDensity(8),c.body);
+  c.mode='body';c.air=!!v;c.t=0;c.rest=0;if(!v&&!c.loose)c.body.sleep();c.loose=false;
 }
-function drop(c){if(c.body){phys.removeRigidBody(c.body);c.body=null}c.on=false;c.sweep=0}
-function takeSlot(){                                                    // past the limit, recycle the oldest coin on the floor first
+function drop(c){if(c.body){phys.removeRigidBody(c.body);c.body=null}c.on=false;c.bed=false;c.air=false}
+function takeSlot(){                                                    // past the limit, recycle the oldest coin that has left the machine
   for(let k=0;k<MAXC;k++){const i=(cursor+k)%MAXC;if(!C[i].on){cursor=(i+1)%MAXC;return C[i]}}
-  let best=null,far=null;for(const c of C){if(c.p.y<-5&&(!far||c.born<far.born))far=c;if(!best||c.born<best.born)best=c}
-  const c=far||best;drop(c);return c;
+  let best=null,far=null;for(const c of C){if(c.bed||c.air||c.mode==='tube')continue;if(c.p.y<-5&&(!far||c.born<far.born))far=c;if(!best||c.born<best.born)best=c}
+  const c=far||best||C[cursor=(cursor+1)%MAXC];drop(c);return c;
+}
+/* set a coin down (or let it fall) somewhere, not fired from the chute */
+function place(x,y,z,kind=0){
+  const c=takeSlot();Object.assign(c,{on:true,kind,prize:!!kind,sink:false,mode:'rest',born:++serial,ag:.05,sq:1,bed:false,rest:0,air:false,shot:false,loose:true,body:null});
+  c.p.set(x,y,z);c.q.setFromAxisAngle(Y,rr(0,TAU));c.v.set(0,0,0);embody(c);return c;
+}
+function fill(){                                                        // load the machine: rough rows, a few on the shelf, two star coins
+  if(!phys)return;loaded=true;
+  for(let layer=0,k=0;k<P.load;layer++)for(let i=0;i<3&&k<P.load;i++)for(let j=0;j<6&&k<P.load;j++,k++)
+    place(P.fx+.34+i*.62+(layer%2)*.28+rr(-.03,.03),P.bed+.05+layer*.1,P.zc-P.hw+.33+j*.61+(layer%2)*.12+rr(-.03,.03));
+  for(let k=0;k<8;k++)place(rr(6.45,6.95),P.bed+P.sh+.08+k*.03,P.zc+rr(-1.4,1.4));
+  place(4.75,P.bed+.5,P.zc-.8,1);place(5.0,P.bed+.5,P.zc+.85,1);
+  warm=420;                                                              // run ahead a few seconds so it's settled and working
 }
 /* a heap without an engine: roll downhill on a height grid, then add to it */
 const heap=new Float32Array(96*96);
 const hAt=(x,z)=>{const i=clamp(Math.round((x-spot.x)*8+48),0,95),j=clamp(Math.round((z-spot.z)*8+48),0,95);return heap[j*96+i]};
-function heapSpot(){let x=spot.x+rr(-.5,.5),z=spot.z+rr(-.5,.5),gx=0,gz=0;
+function heapSpot(){let x=spot.x+rr(-.4,.4),z=spot.z+rr(-1.4,1.4),gx=0,gz=0;
   for(let k=0;k<60;k++){gx=(hAt(x+.3,z)-hAt(x-.3,z))/.6;gz=(hAt(x,z+.3)-hAt(x,z-.3))/.6;const g=Math.hypot(gx,gz);if(g<.5)break;x-=gx/g*.12;z-=gz/g*.12}
   const y=Math.max(hAt(x,z),0);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(i*i+j*j<10){const a=Math.round((x-spot.x)*8+48)+i,b=Math.round((z-spot.z)*8+48)+j;if(a>=0&&b>=0&&a<96&&b<96)heap[b*96+a]=Math.max(heap[b*96+a],y+D.coinT*.8)}
   return{p:V(x,y+D.coinT/2,z),n:V(-gx*.8+rr(-.1,.1),1,-gz*.8+rr(-.1,.1)).normalize()}}
 
 const inTube=[];
-function mint(){                                                        // one press, one coin
-  const c=takeSlot();Object.assign(c,{on:true,sweep:0,mode:'tube',t:0,born:++total,ag:.9,body:null,s:1,sq:0});
-  inTube.push(c);$('n').textContent=total.toLocaleString('en');$('unit').textContent=total===1?'gold coin':'gold coins';
-  sayCount();director(c);
+function mint(shot){                                                    // one press, one coin, thrown as hard as it was held
+  const c=takeSlot();Object.assign(c,{on:true,kind:0,prize:false,sink:false,mode:'tube',t:0,born:++serial,ag:.9,body:null,s:1,sq:0,bed:false,rest:0,air:false,shot:true,power:shot.power,aim:shot.aim});
+  inTube.push(c);total++;tally();director(c);
 }
-const Y=V(0,1,0),tv=V();
-const flat=(a,n=Y)=>new THREE.Quaternion().setFromUnitVectors(Y,n).multiply(new THREE.Quaternion().setFromAxisAngle(Y,a));
-/* in the tube a coin lies in the plane of the tube, edge first */
-const tubeQ=(()=>{const n=tubeDir.clone().cross(Y).normalize().multiplyScalar(.72).addScaledVector(tubeDir.clone().cross(Y).normalize().cross(tubeDir),.69).normalize();return new THREE.Quaternion().setFromUnitVectors(Y,n)})();
 function launch(c){
-  c.t=0;c.p.copy(mouth);c.ax.copy(tubeDir);snd.clank();snd.ring();
-  const scripted=stacked<STACK||!phys;
-  const axis=V(-Math.sin(D.tubeYaw),0,-Math.cos(D.tubeYaw)).applyAxisAngle(Y,rr(-.35,.35));
-  if(scripted){
-    let end,n=Y;
-    if(stacked<STACK){end=V(spot.x+rr(-.05,.05),D.coinT*(stacked+.5),spot.z+rr(-.05,.05));for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(i*i+j*j<10)heap[(48+j)*96+48+i]=D.coinT*(stacked+1);stacked++}
-    else({p:end,n}=heapSpot());
-    const hero=chase===c,T=hero?1.25:.54,g=hero?11:G*.66,v=end.clone().sub(mouth);v.y+=.5*g*T*T;v.divideScalar(T);
-    Object.assign(c,{mode:'fly',T,v,g,p0:mouth.clone(),end,qe:flat(rr(0,TAU),n),axis,turns:-(1.75+Math.floor(rr(0,2))*.5)*TAU,hit:0});
+  const d=dirOf(c.aim),v=mix(P.vmin,P.vmax,c.power);
+  c.t=0;c.p.copy(tubeBase).addScaledVector(d,D.tubeL+.08);c.ax.copy(d);c.q.copy(tubeQof(d));snd.clank();snd.ring();
+  const axis=V(-Math.sin(c.aim),0,-Math.cos(c.aim)),vel=d.clone().multiplyScalar(v);
+  if(phys){
+    const w=axis.multiplyScalar(rr(10,18)*(Math.random()<.5?-1:1)).add(V(rr(-2,2),rr(-2,2),rr(-2,2)));
+    embody(c,vel,w);c.v.copy(vel);
   }else{
-    const d=tubeDir.clone();d.y=0;d.normalize().applyAxisAngle(Y,rr(-.16,.16));
-    const v=d.multiplyScalar(rr(3.7,5.0));v.y=rr(7.2,9.2);
-    c.p.copy(mouth).addScaledVector(tubeDir,.06);c.q.copy(tubeQ);
-    const w=axis.multiplyScalar(rr(11,20)*(Math.random()<.5?-1:1)).add(V(rr(-3,3),rr(-3,3),rr(-3,3)));
-    embody(c,v,w);c.v.copy(v);
+    const{p:end,n}=heapSpot(),T=.6,g=G*.66,p0=c.p.clone(),u=end.clone().sub(p0);u.y+=.5*g*T*T;u.divideScalar(T);
+    Object.assign(c,{mode:'fly',T,v:u,g,p0,end,qe:flat(rr(0,TAU),n),axis,turns:-(1.75+Math.floor(rr(0,2))*.5)*TAU,hit:0});
   }
+}
+/* coins that leave the machine */
+function score(c){
+  if(!total||warm>0)return;                                              // settling before the first shot doesn't count
+  const n=c.kind?P.worth:1;won+=n;pop(c.p,'+'+n,c.kind?'big':'');
+  if(c.kind)snd.jackpot();else{streak=clock-lastWin<1.3?streak+1:0;snd.win(streak)}
+  lastWin=clock;tally(true);winHint();
+}
+function lost(c){if(total&&warm<=0){snd.gone();pop(c.p,'off the side','miss')}}
+function swallow(c){if(c.prize){c.prize=false;starDue.push(clock+5)}drop(c);if(total&&warm<=0){snd.gone();pop(c.p,'too far','miss')}}
+function stepPhysics(){
+  clock+=1/60;
+  shelfBody.setNextKinematicTranslation({x:shelfFront(clock)+P.len/2,y:P.bed+P.sh/2,z:P.zc});
+  phys.step();
+  let busy=0,n=0;
+  for(const c of C){if(!c.on||!c.body)continue;
+    c.t+=1/60;
+    if(!c.body.isSleeping()){const v=c.body.linvel(),dv=Math.hypot(v.x-c.v.x,v.y-c.v.y+G/60,v.z-c.v.z);if(dv>2.6&&warm<=0)snd.clink(dv/16);c.v.set(v.x,v.y,v.z);
+      if(!(c.p.x>P.fx-.1&&c.p.y>P.bed-.3)){n++;                            // loose on the desk or floor, away from the moving shelf
+        if(c.v.lengthSq()>.8)busy=1;else{const w=c.body.angvel();if(w.x*w.x+w.y*w.y+w.z*w.z>60)busy=1}}}
+    if(!c.body.isSleeping()||c.wake){const p=c.body.translation(),q=c.body.rotation();c.p.set(p.x,p.y,p.z);c.q.set(q.x,q.y,q.z,q.w);
+      c.ag=c.wake?.05:clamp(c.v.length()*.13,.05,1);c.wake=false}
+    const x=c.p.x,y=c.p.y,dz=c.p.z-P.zc;
+    if(c.air){if(c.t>.2&&c.v.lengthSq()<9){c.air=false;c.body.setLinearDamping(.2);c.body.enableCcd(false)}}
+    else if(x>P.fx&&x<P.wx+.05&&Math.abs(dz)<P.hw+.1&&y>P.bed-.02&&y<P.wall+.6){if(c.rest<24)c.rest++;else{c.bed=true;c.shot=false}}
+    if(c.prize&&y<P.bed-.3){c.prize=false;starDue.push(clock+7)}
+    if(c.bed&&(y<P.bed-.15||x<P.fx-.22)){c.bed=false;c.rest=0;if(x<P.fx+.05)score(c);else if(x>P.wx)swallow(c);else lost(c)}
+    else if(!c.bed&&x>P.wx+.2&&y<P.wall+.12&&y>P.bed-.1)swallow(c);
+    else if(!c.air&&x>P.wx-.1&&y>P.wall)swallow(c);
+    else if(c.shot&&!c.bed&&!c.air&&y<.3&&c.t>.3){c.shot=false;if(warm<=0)pop(c.p,x<P.fx?'short':'wide','miss')}
+    if(c.on&&(y<D.floor-4||(c.sink&&y<-.35)))drop(c)}
+  quiet=n&&!busy?quiet+1:0;                                              // one rocking coin would keep the whole heap awake, so call it settled
+  if(quiet>45){quiet=0;for(const c of C)if(c.body&&!c.body.isSleeping()&&!c.sink&&!(c.p.x>P.fx-.1&&c.p.y>P.bed-.3)){c.body.sleep();c.wake=true}}
+  /* the tray and desk keep only so many; the oldest slips away through the grate */
+  let kept=0,oldest=null;
+  for(const c of C)if(c.on&&c.body&&!c.sink&&!c.air&&!c.bed&&c.p.y<.6&&(c.p.x<P.fx||Math.abs(c.p.z-P.zc)>outer)){kept++;if(!oldest||c.born<oldest.born)oldest=c}
+  if(kept>KEEP){oldest.sink=true;oldest.body.collider(0).setSensor(true);for(const c of C)if(c.body&&c.p.y<.6)c.body.wakeUp()}
+  for(let i=starDue.length-1;i>=0;i--)if(clock>=starDue[i]){starDue.splice(i,1);place(rr(4.6,5.2),P.bed+2.4,P.zc+rr(-1.1,1.1),1)}
 }
 function stepCoins(dt){
-  for(let i=inTube.length-1;i>=0;i--){const c=inTube[i];c.t+=dt;const k=c.t/.085;
-    if(k>=1){inTube.splice(i,1);launch(c)}else{c.p.copy(tubeBase).addScaledVector(tubeDir,mix(.12,D.tubeL*.92,k));c.q.copy(tubeQ);c.ax.copy(tubeDir)}}
-  for(const c of C){if(!c.on)continue;
-    if(c.mode==='fly'){c.t+=dt;const g=c.g;
-      if(c.t<c.T){const t=c.t;c.p.copy(c.p0).addScaledVector(c.v,t);c.p.y-=.5*g*t*t;
-        const u=t/c.T;c.q.setFromAxisAngle(c.axis,c.turns*Math.pow(1-u,.9)+.34*u).multiply(c.qe);
-        if(u<.16)c.q.slerp(tubeQ,1-u/.16);c.ag=1}
-      else{const t=c.t-c.T;if(!c.hit){c.hit=1;snd.clink(.9);$('tally').classList.remove('off')}                // settle: rock one way, then the other, then flat
-        const e=Math.exp(-t*8.5),a=.34*e*Math.cos(t*30),spin=t*7;
-        if(c.hit===1&&t>.09){c.hit=2;snd.clink(.45)}if(c.hit===2&&t>.18){c.hit=3;snd.clink(.25)}
-        tv.copy(c.axis).applyAxisAngle(Y,spin);
-        c.q.setFromAxisAngle(tv,a).multiply(c.qe);c.p.copy(c.end);c.p.y+=Math.abs(Math.sin(a))*D.coinR;c.ag=.25+.6*e;
-        if(t>.42){c.q.copy(c.qe);c.p.copy(c.end);c.ag=.05;c.mode='rest';embody(c)}}}
-  }
-  if(phys){acc=Math.min(acc+dt,.05);while(acc>=1/60){acc-=1/60;phys.step();
-    let busy=0,n=0;
-    for(const c of C)if(c.body&&!c.body.isSleeping()){const v=c.body.linvel(),dv=Math.hypot(v.x-c.v.x,v.y-c.v.y+G/60,v.z-c.v.z);if(dv>2.6)snd.clink(dv/16);c.v.set(v.x,v.y,v.z);n++;
-      if(c.v.lengthSq()>.8)busy=1;else{const w=c.body.angvel();if(w.x*w.x+w.y*w.y+w.z*w.z>60)busy=1}}
-    quiet=n&&!busy?quiet+1:0;                                           // one rocking coin would keep the whole heap awake, so call it settled
-    if(quiet>45){quiet=0;for(const c of C)if(c.body&&!c.body.isSleeping()){c.body.sleep();c.wake=true}}}
-    for(const c of C)if(c.body&&(!c.body.isSleeping()||c.wake)){const p=c.body.translation(),q=c.body.rotation();c.p.set(p.x,p.y,p.z);c.q.set(q.x,q.y,q.z,q.w);
-      const sp=c.v.length();c.ag=c.wake?.05:clamp(sp*.13,.05,1);c.wake=false;if(c.p.y<D.floor-4)drop(c)}}
-  for(const c of C)if(c.on&&c.sweep>0&&(c.sweep-=dt)<=0)drop(c);
+  for(let i=inTube.length-1;i>=0;i--){const c=inTube[i];c.t+=dt;const k=c.t/.085,d=dirOf(c.aim);
+    if(k>=1){inTube.splice(i,1);launch(c)}else{c.p.copy(tubeBase).addScaledVector(d,mix(.12,D.tubeL*.92,k));c.q.copy(tubeQof(d));c.ax.copy(d)}}
+  for(const c of C){if(!c.on||c.mode!=='fly')continue;
+    c.t+=dt;const g=c.g;
+    if(c.t<c.T){const t=c.t;c.p.copy(c.p0).addScaledVector(c.v,t);c.p.y-=.5*g*t*t;
+      const u=c.t/c.T;c.q.setFromAxisAngle(c.axis,c.turns*Math.pow(1-u,.9)+.34*u).multiply(c.qe);
+      if(u<.16)c.q.slerp(tubeQof(dirOf(c.aim)),1-u/.16);c.ag=1}
+    else{snd.clink(.7);c.q.copy(c.qe);c.p.copy(c.end);c.ag=.05;c.mode='rest';embody(c)}}
+  if(phys){acc=Math.min(acc+dt,.05);while(acc>=1/60){acc-=1/60;stepPhysics()}
+    if(warm>0){const n=Math.min(warm,10);for(let i=0;i<n;i++)stepPhysics();warm-=n}}
+  else clock+=dt;
   for(const c of C)if(c.on){if(c.mode!=='tube'&&c.sq<1)c.sq=Math.min(1,c.sq+dt/.20);c.live=c.mode==='tube'||c.mode==='fly'||(c.body&&!c.body.isSleeping())}
 }
 let acc=0;
@@ -980,47 +1137,52 @@ function poseCoins(){
   let n=0,f=0;const a=coins.instanceMatrix.array;fly.forEach(v=>v.set(0,0,0,0));
   const kpx=res.h/2/Math.tan(camera.fov*deg/2);
   for(let i=0;i<MAXC;i++){const c=C[i];if(!c.on)continue;
-    mm.compose(c.p,c.q,tv.setScalar(1));
+    mm.compose(c.p,c.q,tv.setScalar(c.kind?P.star:1));
     if(c.sq<1){                                                         // squeezed long and thin by the tube, then it pops round
       const u=c.sq,w=c.mode==='tube'?.46:mix(.46,1,ss(0,.55,u))+.22*Math.sin(clamp((u-.4)/.6)*PI),l=c.mode==='tube'?1.35:mix(1.45,1,ss(0,.7,u))-.12*Math.sin(clamp((u-.4)/.6)*PI),x=c.ax;
       for(let k=0;k<3;k++){const o=k*4,d=(me[o]*x.x+me[o+1]*x.y+me[o+2]*x.z)*(l-w);me[o]=me[o]*w+x.x*d;me[o+1]=me[o+1]*w+x.y*d;me[o+2]=me[o+2]*w+x.z*d}}
-    a.set(me,n*16);aux.array[n*3]=ID.coin+i;aux.array[n*3+1]=c.ag;n++;
-    if(f<8&&c.mode!=='tube'&&c.live&&c.p.y>.35){tv.copy(c.p).project(camera);if(tv.z<1){const z=camera.position.distanceTo(c.p);
-      fly[f++].set((tv.x*.5+.5)*res.w,(tv.y*.5+.5)*res.h,D.coinR*kpx/z,clamp((c.p.y-.35)*1.6)*(c.v.lengthSq()>1||c.mode==='fly'?1:0))}}}
+    a.set(me,n*16);aux.array[n*3]=ID.coin+i;aux.array[n*3+1]=c.ag;aux.array[n*3+2]=c.kind;n++;
+    if(f<8&&(c.air||c.mode==='fly')&&c.p.y>.35){tv.copy(c.p).project(camera);if(tv.z<1){const z=camera.position.distanceTo(c.p);
+      fly[f++].set((tv.x*.5+.5)*res.w,(tv.y*.5+.5)*res.h,D.coinR*kpx/z,clamp((c.p.y-.35)*1.6))}}}
   coins.count=htMesh.count=n;coins.instanceMatrix.needsUpdate=true;aux.needsUpdate=true;
   coins.instanceMatrix.clearUpdateRanges?.();
 }
 
 /* ================================================================
-   Button and finger
+   Button and finger.  Holding winds the spring down; letting go fires.
    ================================================================ */
-const B={p:0,v:0,want:false,due:0,tip:.95,q:0,away:0,armed:true,x:-.04,z:.05,gx:-.04,gz:.05,ag:0,hold:0,beat:0,ham:false,sway:V(),sv:V(),smear:0,y0:0,y1:0,yaw:-24*deg};
+const B={p:0,v:0,tip:.95,q:0,away:0,armed:true,x:-.04,z:.05,gx:-.04,gz:.05,ag:0,charge:null,queue:[],kick:0,creak:0,sway:V(),sv:V(),smear:0,y0:0,y1:0,yaw:-24*deg,back:0,touch:false};
 const TRAVEL=TOP-(COLLAR+D.springDown+D.rimH+D.domeDown);
-function press(x,z){if(x!==undefined){B.gx=x;B.gz=z}B.want=true;B.due=Math.min(B.due+1,40);B.hold=0;B.ham=false;B.away=0;snd.start();redraw=true}
-function release(){B.want=false;B.ham=false}
+const CHARGE=1.15,DEAD=.09;                                             // seconds of holding from a tap to full power
+function press(x,z){if(x!==undefined){B.gx=x;B.gz=z}if(!B.charge)B.charge={t:0,p:0};B.away=0;snd.start();redraw=true}
+function release(){const c=B.charge;if(!c)return;B.charge=null;if(B.queue.length<40)B.queue.push({power:c.p,aim:aim.t});redraw=true}
+function cancel(){B.charge=null}
 function stepButton(dt){
-  if(B.want){B.hold+=dt;if(B.hold>.45&&!B.ham){B.ham=true;B.beat=0}}
-  /* a stroke always goes all the way: each press owes one coin, and a queue of quick taps makes the finger hurry */
-  const rush=1+.45*Math.min(Math.max(B.due-(B.want&&!B.armed?0:1),0),4);
-  let down=B.due>0?B.armed:B.want;
-  if(B.ham&&!B.due){const hz=mix(5,10.5,ss(0,3.5,B.hold-.45));B.beat+=dt*hz;down=B.beat%1>.42;hintDone()}   // held: hammer, faster and faster
+  if(Math.abs(aim.t-aim.v)>1e-4){aim.v+=(aim.t-aim.v)*(1-Math.exp(-dt*18));pointChute();dirty=true}
+  const ch=B.charge,shot=B.queue[0];
+  if(ch){ch.t+=dt;const p=clamp((ch.t-DEAD)/CHARGE);if(p>ch.p&&p<1&&(B.creak+=dt)>mix(.13,.055,p)){B.creak=0;snd.creak(p)}ch.p=p}
+  if(!B.armed&&!shot&&ch)B.armed=true;
+  /* how far down the finger wants to be, as a share of its full stroke; null: hovering */
+  const deep=shot?(B.armed?Math.max(.46,mix(.34,1,shot.power)):null):ch?mix(.34,1,ch.p):null,down=deep!==null;
+  const rush=1+.45*Math.min(Math.max(B.queue.length-1,0),4);
   const x=1-Math.exp(-dt*26);B.x+=(B.gx-B.x)*x;B.z+=(B.gz-B.z)*x;
-  /* fingertip height above the resting crown */
-  const lift=B.ham||B.due>1?.36:.60+.05*Math.sin(now*2.1)*(calm?0:1),goalY=down?-TRAVEL-.02:lift+B.away*3.4;
-  const was=B.tip;B.tip+=(goalY-B.tip)*(1-Math.exp(-dt*(down?44:B.away?7:30)*rush));
-  if(down&&B.tip<-TRAVEL+.015)B.tip=-TRAVEL;
-  B.q+=((down?1:B.ham?.55:0)-B.q)*(1-Math.exp(-dt*(down?48:20)));
+  /* fingertip height above the resting crown; it shakes when wound hard */
+  const lift=B.queue.length>1?.36:.60+.05*Math.sin(now*2.1)*(calm?0:1),shake=ch&&!shot&&!calm?Math.sin(now*57)*.016*ss(.35,1,ch.p):0;
+  const goalY=down?-TRAVEL*deep-.02+shake:lift+B.away*3.4;
+  const was=B.tip;B.tip+=(goalY-B.tip)*(1-Math.exp(-dt*(down?(shot?44:24):B.away?7:30)*rush));
+  if(down&&Math.abs(B.tip-goalY)<.015)B.tip=goalY;
+  B.q+=((down?deep:0)-B.q)*(1-Math.exp(-dt*(down?48:20)));
   const push=clamp(-B.tip/TRAVEL);
-  if(push>0&&push>=B.p-.02){if(!B.touch){B.touch=true}B.v=(push-B.p)/Math.max(dt,1e-3)*.2;B.p=push}
+  if(push>0&&((ch&&!shot)||push>=B.p-.02)){if(!B.touch){B.touch=true}B.v=(push-B.p)/Math.max(dt,1e-3)*.2;B.p=push}
   else{                                                               // let go: the spring throws the dome back past rest
-    if(B.touch){B.touch=false;B.ag=1;snd.boing();B.v=-9;B.sv.set(rr(-1,1)*1.2-B.x*2,0,rr(-1,1)*1.2-B.z*2)}
+    if(B.touch){B.touch=false;B.ag=1;snd.boing();B.v=-(5+9*B.kick);const k=.6+1.2*B.kick;B.sv.set((rr(-1,1)*1.2-B.x*2)*k,0,(rr(-1,1)*1.2-B.z*2)*k)}
     for(let i=0;i<4;i++){const h=dt/4;B.v+=(-B.p*980-B.v*17)*h;B.p+=B.v*h}
     if(push>0&&B.p<push)B.p=push}
-  if(B.armed&&B.p>.82&&down){B.armed=false;if(B.due)B.due--;B.ag=1;snd.thunk();mint();M.uBulge.value=-.2;B.sv.set(B.x*3,0,B.z*3)}
-  if(!B.armed&&B.p<.45)B.armed=true;
+  if(shot&&B.armed&&B.p>=.38){B.queue.shift();B.armed=false;B.ag=1;B.kick=shot.power;snd.thunk();snd.fling(shot.power);mint(shot);M.uBulge.value=-.2;B.sv.set(B.x*3,0,B.z*3)}
+  if(!B.armed&&B.p<.3)B.armed=true;
   for(let i=0;i<4;i++){const h=dt/4;B.sv.addScaledVector(B.sway,-620*h).multiplyScalar(1-13*h);B.sway.addScaledVector(B.sv,h)}
   B.ag+=((B.p>.3?.75:.14)-B.ag)*(1-Math.exp(-dt*5));
-  B.live=Math.abs(B.v)>.02||Math.abs(goalY-B.tip)>.004||B.p>.01||B.sway.lengthSq()>1e-6;
+  B.live=!!ch||Math.abs(B.v)>.02||Math.abs(goalY-B.tip)>.004||B.p>.01||B.sway.lengthSq()>1e-6;
   B.vy=(B.tip-was)/Math.max(dt,1e-3);
   /* the tube swallows and spits */
   const c=inTube[0];M.uBulge.value=c?mix(-.1,D.tubeL,c.t/.085):M.uBulge.value+dt*9;M.uGlow.value+=((c?1:0)-M.uGlow.value)*(1-Math.exp(-dt*(c?40:9)));
@@ -1082,78 +1244,151 @@ function poseFinger(){
 }
 
 /* ================================================================
-   Eyes in the reflection, HUD, camera direction
+   Eyes in the reflection, score, hints, camera direction
    ================================================================ */
 const look={x:0,y:-.5,tx:0,ty:-.5,blink:2,lid:0};
 function stepEyes(dt){
-  const f=C.find(c=>c.on&&c.mode==='fly'&&c.t<c.T)||(inTube[0]);
+  const f=C.find(c=>c.on&&(c.air||c.mode==='fly'))||inTube[0];
   if(f){look.tx=.95;look.ty=-.35}else if(B.p>.3){look.tx=.05;look.ty=.2}else{look.tx=clamp(B.x*1.2,-.8,.8);look.ty=-.62}
   const k=1-Math.exp(-dt*18);look.x+=(look.tx-look.x)*k;look.y+=(look.ty-look.y)*k;
-  look.blink-=dt;if(look.blink<0)look.blink=rr(1.8,5);look.lid=B.p>.35||(!calm&&look.blink<.13)?1:0;
+  look.blink-=dt;if(look.blink<0)look.blink=rr(1.8,5);
+  look.lid=(B.charge?B.charge.p>.93:B.p>.35)||(!calm&&look.blink<.13)?1:0;              // he screws his eyes shut at full stretch
   M.uLook.value.set(look.x*.9-.05,look.y,look.x*.9+.05,look.y);M.uLid.value=look.lid;M.uTired.value=ss(4,120,total);
   // the face belongs to whoever leans over the button, so it fades as you step back
   const hh=cam.dist*Math.tan(cam.fov*deg/2),near=userCam?mix(1,.28,ss(1.7,2.7,Math.min(hh,hh*aspect()*1.2))):shot==='close'?1:.28;
   M.uFace.value+=(near*(1-.45*M.uShade.value)-M.uFace.value)*(1-Math.exp(-dt*9));
 }
-let spoke=0;function sayCount(){const n=performance.now();if(n-spoke>1500){spoke=n;$('live').textContent=`${total} gold coin${total===1?'':'s'}`}}
-let hintAt=0;
-function hintDone(){if(hintAt<2){hintAt=2;$('hint').classList.add('off')}}
-let chase=null;
-function director(c){                                                    // pull back as the pile grows, unless someone has the camera
-  if(hintAt===0){hintAt=1;$('hint').classList.add('off');setTimeout(()=>{if(hintAt===1){$('ht').textContent='Hold to hammer';$('hint').classList.remove('off');placePress()}},1600)}
-  if(total>=12)hintDone();
-  if(userCam)return;
-  if(total===1){if(shot==='close'&&!calm)chase=c;else setShot('machine')}else if(shot==='machine'){if(total===240&&!shotPicked)setShot('room');else if(total>9&&total<=111)setShot('machine')}
+let spoke=0;function sayCount(){const n=performance.now();if(n-spoke>1500){spoke=n;$('live').textContent=`${won} gold coin${won===1?'':'s'} won, ${total} shot${total===1?'':'s'}`}}
+function tally(bump){
+  $('n').textContent=won.toLocaleString('en');$('unit').textContent=won===1?'gold coin won':'gold coins won';
+  $('shotsN').textContent=total===1?'1 shot':`${total.toLocaleString('en')} shots`;$('tally').classList.remove('off');
+  if(bump){const e=$('n');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+  sayCount();
 }
-function followCoin(){
+function pop(at,text,cls){
+  tv.copy(at);tv.y+=.35;tv.project(camera);if(tv.z>=1||Math.abs(tv.x)>1.05||Math.abs(tv.y)>1.05)return;
+  const box=$('pops');if(box.children.length>12)box.firstChild.remove();
+  const e=document.createElement('span');e.textContent=text;e.className=cls;e.style.left=(tv.x*.5+.5)*innerWidth+'px';e.style.top=(-tv.y*.5+.5)*innerHeight+'px';
+  e.onanimationend=()=>e.remove();box.append(e);
+}
+/* hints: hold, then aim, then what the stars are for */
+let hintStep=0,hintTimer=0;
+function hint(text,delay=0,hold=0){
+  clearTimeout(hintTimer);$('hint').classList.add('off');
+  hintTimer=setTimeout(()=>{if(!text)return;$('ht').textContent=text;$('hint').classList.remove('off');placePress();if(hold)hintTimer=setTimeout(()=>$('hint').classList.add('off'),hold)},delay);
+}
+function winHint(){if(hintStep<2){hintStep=2;hint('Push off the star coins: 10 each',500,7000)}}
+let chase=null;
+function director(c){
+  if(hintStep===0){hintStep=1;hint(coarse?'Slide to aim. Land on the sliding shelf':'Aim with the mouse. Land on the sliding shelf',1500,8000)}
+  if(userCam)return;
+  if(shot==='close'){if(total===1&&!calm)chase=c;else setShot('play')}
+}
+let intro=calm?0:1.5;                                                    // open on the film's first frame, then step back to show the machine
+function followCoin(dt){
+  if(intro>0&&!B.charge&&(intro-=dt)<=0&&!userCam&&!shotPicked&&!chase&&shot==='close')setShot('play');
   const c=chase,s=SHOTS.close;if(!c)return;
-  if(userCam||!c.on||shot!=='close'||(c.mode!=='tube'&&c.t>.50*c.T)){chase=null;if(!userCam&&shot==='close')setShot('machine');return}
-  if(c.mode==='fly'){goal.t.set(...s.t).lerp(c.p,.62);goal.yaw=(s.yaw+14*c.t)*deg;goal.pitch=(s.pitch-6*c.t)*deg}
+  if(userCam||!c.on||shot!=='close'||(c.mode!=='tube'&&(c.t>.34||(c.mode==='body'&&!c.air)))){chase=null;if(!userCam&&shot==='close')setShot('play');return}
+  if(c.mode!=='tube'){goal.t.set(...s.t).lerp(c.p,.62);goal.yaw=(s.yaw+14*c.t)*deg;goal.pitch=(s.pitch-6*c.t)*deg}
 }
 function markShot(){for(const b of $('shots').children)b.setAttribute('aria-pressed',!userCam&&b.dataset.k===shot)}
 for(const[k,s]of Object.entries(SHOTS)){const b=document.createElement('button');b.textContent=s.name;b.dataset.k=k;b.onclick=()=>{userCam=false;setShot(k);shotPicked=true};$('shots').append(b)}
 let shotPicked=false;
 const setSound=v=>{snd.on=v;if(snd.out)snd.out.gain.value=v?.8:0;$('snd').setAttribute('aria-pressed',v);$('snd').textContent=v?'Sound':'Muted'};
+document.querySelector('nav').addEventListener('click',e=>{if(e.detail>0)e.target.closest('button')?.blur()});
 $('snd').onclick=()=>{snd.start();setSound(!snd.on)};
-$('clr').onclick=()=>{snd.start();stacked=0;heap.fill(0);total=0;$('n').textContent='0';$('unit').textContent='gold coins';
-  for(const c of C)if(c.on){if(c.body&&c.p.y>-1){const v={x:rr(9,15),y:rr(3,8),z:rr(-3,3)};c.body.wakeUp();c.body.setLinvel(v,true);c.body.setAngvel({x:rr(-9,9),y:rr(-9,9),z:rr(-9,9)},true);c.sweep=rr(1.1,1.7);c.v.copy(v)}else if(!inTube.includes(c))drop(c)}
-  dirty=true};
+$('clr').onclick=()=>{snd.start();reset()};
+function reset(){
+  for(const c of C)if(c.on)drop(c);inTube.length=0;B.queue.length=0;B.charge=null;starDue.length=0;heap.fill(0);
+  total=won=0;tally();$('tally').classList.add('off');hintStep=0;hint('Hold, then let go',300);fill();dirty=true;
+}
 
 /* ================================================================
-   Input
+   Input.  Press and hold to wind up, let go to shoot, point to aim.
+   Drag the backdrop (or right-drag, or two fingers) to look around.
    ================================================================ */
 const ray=new THREE.Raycaster(),nd=new THREE.Vector2(),ptr=new Map();
-const target=new THREE.Mesh(new THREE.SphereGeometry(1,32,20));target.scale.set(1.04,.72,1.04);target.position.y=COLLAR+D.springUp+D.rimH-.02;target.updateMatrixWorld();
-const rimT=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.3,40));rimT.position.y=COLLAR+D.springUp+.05;rimT.updateMatrixWorld();
-const springT=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,D.springUp,24));springT.position.y=COLLAR+D.springUp/2;springT.updateMatrixWorld();
-function hit(e){nd.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(nd,camera);const h=ray.intersectObjects([target,rimT,springT],false)[0];
+const solid=(geom,x,y,z)=>{const m=new THREE.Mesh(geom);m.position.set(x,y,z);m.updateMatrixWorld();return m};
+const target=solid(new THREE.SphereGeometry(1,32,20),0,COLLAR+D.springUp+D.rimH-.02,0);target.scale.set(1.04,.72,1.04);target.updateMatrixWorld();
+const rimT=solid(new THREE.CylinderGeometry(1.05,1.05,.3,40),0,COLLAR+D.springUp+.05,0);
+const springT=solid(new THREE.CylinderGeometry(.66,.66,D.springUp,24),0,COLLAR+D.springUp/2,0);
+const deskT=solid(new THREE.BoxGeometry(dw,dk.t,dd),dcx,-dk.t/2,dcz),cabT=solid(new THREE.BoxGeometry(P.bx-P.fx,P.wall,outer*2),(P.fx+P.bx)/2,P.wall/2,P.zc);
+const cast=e=>{nd.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(nd,camera)};
+function hit(e){cast(e);const h=ray.intersectObjects([target,rimT,springT],false)[0];
   if(!h)return null;const l=Math.hypot(h.point.x,h.point.z),k=l>.46?.46/l:1;return[h.point.x*k,h.point.z*k]}
-let pinch=0,pressId=null,idle=0;
-const lastTap={x:0,y:0,t:-1e9},again=e=>performance.now()-lastTap.t<4000&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<(e.pointerType==='touch'?44:16)?[-.04,.05]:null;
-canvas.addEventListener('pointerdown',e=>{if(e.button)return;canvas.setPointerCapture(e.pointerId);const h=ptr.size?null:hit(e)||again(e);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(h)Object.assign(lastTap,{x:e.clientX,y:e.clientY,t:performance.now()});
-  if(h){pressId=e.pointerId;press(...h)}else{snd.start();if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pressId!==null){release();pressId=null}}canvas.classList.add('drag')}});
+const onMachine=e=>{cast(e);return ray.intersectObjects([target,rimT,springT,deskT,cabT],false).length>0};
+/* point somewhere out along the desk and the chute swings that way */
+function aimAt(e){cast(e);const o=ray.ray.origin,d=ray.ray.direction,t=(P.bed+P.sh-o.y)/d.y;if(!(t>0))return;
+  const x=o.x+d.x*t,z=o.z+d.z*t;if(x<2.4||x>13||Math.abs(z-P.zc)>7)return;aim.t=clamp(Math.atan2(-(z-P.zc),x-D.tubeX),-P.aimMax,P.aimMax)}
+let pinch=0,pressId=null,idle=0,from=null,keyed=false;
+const freeCamera=()=>{if(!userCam){userCam=true;chase=null;goal.yaw=cam.yaw;goal.pitch=cam.pitch;goal.dist=cam.dist;goal.t.copy(cam.t);markShot()}};
+canvas.addEventListener('pointerdown',e=>{
+  canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);snd.start();
+  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pressId!==null){cancel();pressId=null}canvas.classList.add('drag');return}
+  if(e.button!==0||ptr.size>2){canvas.classList.add('drag');return}
+  if(keyed||pressId!==null)return;
+  const h=hit(e);aimAt(e);press(...(h||[-.04,.05]));pressId=e.pointerId;from={x:e.clientX,y:e.clientY,machine:!!h||onMachine(e)};
+});
 canvas.addEventListener('pointermove',()=>snd.warm(),{once:true});$('press').addEventListener('focus',()=>snd.warm(),{once:true});
 if(coarse)setTimeout(()=>snd.warm(),700);                               // a phone gives no sign before the first tap
 canvas.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);
-  if(!p){const h=hit(e);canvas.classList.toggle('on',!!h);if(h){[B.gx,B.gz]=h;B.away=0}return}
-  if(e.pointerId===pressId)return;
+  if(!p){if(e.pointerType==='mouse'){const h=hit(e);canvas.classList.toggle('on',!!h);if(h){[B.gx,B.gz]=h;B.away=0}if(!keyed)aimAt(e)}return}
+  if(e.pointerId===pressId){
+    if(!from.machine&&B.charge&&B.charge.t<.4&&Math.hypot(e.clientX-from.x,e.clientY-from.y)>12){cancel();pressId=null;canvas.classList.add('drag');p[0]=e.clientX;p[1]=e.clientY}   // a drag on the backdrop turns the camera
+    else aimAt(e);
+    return}
   const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
-  if(Math.abs(dx)+Math.abs(dy)>0&&!userCam){userCam=true;goal.yaw=cam.yaw;goal.pitch=cam.pitch;goal.dist=cam.dist;goal.t.copy(cam.t);markShot()}
+  if(Math.abs(dx)+Math.abs(dy)>0)freeCamera();
   if(ptr.size===1){goal.yaw-=dx*.0062;goal.pitch=clamp(goal.pitch+dy*.0052,-.06,1.25)}
   else{const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d}});
-const lift=e=>{ptr.delete(e.pointerId);pinch=0;if(e.pointerId===pressId){pressId=null;release();snd.start()}if(!ptr.size)canvas.classList.remove('drag')};
-canvas.addEventListener('pointerup',lift);canvas.addEventListener('pointercancel',lift);canvas.addEventListener('lostpointercapture',lift);
+const lift=fire=>e=>{ptr.delete(e.pointerId);pinch=0;if(e.pointerId===pressId){pressId=null;fire?release():cancel();snd.start()}if(!ptr.size)canvas.classList.remove('drag')};
+canvas.addEventListener('pointerup',lift(true));canvas.addEventListener('pointercancel',lift(false));canvas.addEventListener('lostpointercapture',lift(false));
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-function zoom(k){if(!userCam){userCam=true;goal.yaw=cam.yaw;goal.pitch=cam.pitch;goal.dist=cam.dist;goal.t.copy(cam.t);markShot()}goal.dist=clamp(goal.dist*k,3.6*30/cam.fov,46*30/cam.fov);
-  const far=ss(14,40,goal.dist*cam.fov/30);goal.t.y=mix(goal.t.y,mix(1.1,-4,far),.12)}
+function zoom(k){freeCamera();goal.dist=clamp(goal.dist*k,3.6*30/cam.fov,60*30/cam.fov);
+  const far=ss(22,48,goal.dist*cam.fov/30);goal.t.y=mix(goal.t.y,mix(1.1,-4,far),.12)}
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-80,80)*.0022))},{passive:false});
-addEventListener('keydown',e=>{if(e.target.closest?.('nav')||e.repeat)return;
-  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();press(-.04,.05)}
-  else if(e.key.startsWith('Arrow')){e.preventDefault();if(!userCam){userCam=true;goal.dist=cam.dist;goal.t.copy(cam.t);goal.yaw=cam.yaw;goal.pitch=cam.pitch;markShot()}
-    if(e.key==='ArrowLeft')goal.yaw-=.26;if(e.key==='ArrowRight')goal.yaw+=.26;if(e.key==='ArrowUp')goal.pitch=clamp(goal.pitch+.14,-.06,1.25);if(e.key==='ArrowDown')goal.pitch=clamp(goal.pitch-.14,-.06,1.25)}});
-addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')release()});
-addEventListener('blur',release);
-$('press').addEventListener('click',e=>{if(e.detail===0&&!B.want){press(-.04,.05);setTimeout(release,110)}});    // assistive tech
+const nudge=a=>{aim.t=clamp(aim.t+a,-P.aimMax,P.aimMax)};
+addEventListener('keydown',e=>{if(e.target.closest?.('nav')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.code;
+  if(k==='Space'||k==='Enter'){e.preventDefault();if(!e.repeat&&pressId===null){keyed=true;press(-.04,.05)}}
+  else if(k==='ArrowLeft'||k==='KeyA'){e.preventDefault();nudge(.05)}                 // left of the line of fire
+  else if(k==='ArrowRight'||k==='KeyD'){e.preventDefault();nudge(-.05)}
+  else if(k==='ArrowUp'||k==='ArrowDown'||k==='KeyQ'||k==='KeyE'){e.preventDefault();freeCamera();
+    if(k==='KeyQ')goal.yaw-=.26;else if(k==='KeyE')goal.yaw+=.26;else goal.pitch=clamp(goal.pitch+(k==='ArrowUp'?.14:-.14),-.06,1.25)}});
+addEventListener('keyup',e=>{if((e.code==='Space'||e.code==='Enter')&&keyed){keyed=false;release()}});
+addEventListener('blur',()=>{keyed=false;cancel()});
+const fire=(power,a)=>{if(a!==undefined)aim.t=clamp(a,-P.aimMax,P.aimMax);if(B.queue.length<40)B.queue.push({power:clamp(power),aim:aim.t})};
+$('press').addEventListener('click',e=>{if(e.detail===0&&!B.charge&&!keyed)fire(.72)});    // assistive tech
+
+/* ================================================================
+   Power meter and aiming dots
+   ================================================================ */
+/* follow a shot through the air the way the engine will: 0 falls short, 1 the playfield, 2 the shelf, 3 over the back */
+function lands(power){
+  const d=dirOf(0),p=tubeBase.clone().addScaledVector(d,D.tubeL+.08),v=d.multiplyScalar(mix(P.vmin,P.vmax,power));
+  for(let i=0;i<720;i++){v.y-=G/360;const x=p.x+v.x/360,y=p.y+v.y/360;
+    if(p.x<P.fx&&x>=P.fx&&y<P.bed)return 0;
+    if(p.x<P.wx&&x>=P.wx)return y>P.wall+.04?3:2;
+    p.x=x;p.y=y;
+    if(v.y<0){if(x<P.fx){if(y<.05)return 0}else if(x<P.mid){if(y<P.bed+.04)return 1}else if(y<P.bed+P.sh+.04)return 2}}
+  return 3;
+}
+const zones=[1,2,3].map(z=>{for(let i=0;i<=100;i++)if(lands(i/100)>=z)return i/100;return 1});
+{const g=$('gauge').style;g.setProperty('--bed',zones[0]*100+'%');g.setProperty('--shelf',zones[1]*100+'%');g.setProperty('--over',zones[2]*100+'%')}
+const dots=Array.from({length:7},()=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');$('guide').append(c);return c});
+let gaugeOn=false;
+function poseAim(){
+  const ch=B.charge,g=$('gauge');
+  if(!ch){if(gaugeOn){gaugeOn=false;g.classList.remove('on');$('guide').classList.remove('on')}return}
+  if(!gaugeOn){gaugeOn=true;g.classList.add('on');$('guide').classList.add('on')}
+  const p=ch.p;g.style.setProperty('--p',(3+p*97)+'%');g.dataset.z=p>=zones[2]?3:p>=zones[1]?2:p>=zones[0]?1:0;
+  tv.copy(U.uR.value).multiplyScalar(-1.45);tv.y=TOP;const behind=tv.project(camera).z>1;
+  const x=behind?0:(tv.x*.5+.5)*innerWidth-34,y=behind?innerHeight:(-tv.y*.5+.5)*innerHeight-150,h=g.offsetHeight||200;
+  g.style.left=clamp(x,14,innerWidth-96)+'px';g.style.top=clamp(y,16,innerHeight-h-64)+'px';
+  const d=dirOf(aim.v),q=tubeBase.clone().addScaledVector(d,D.tubeL+.1),v=d.clone().multiplyScalar(mix(P.vmin,P.vmax,p));
+  dots.forEach((c,i)=>{for(let k=0;k<8;k++){v.y-=G/360;q.addScaledVector(v,1/360)}
+    tv.copy(q).project(camera);const s=c.style;s.display=tv.z<1?'':'none';c.setAttribute('cx',(tv.x*.5+.5)*innerWidth);c.setAttribute('cy',(-tv.y*.5+.5)*innerHeight);c.setAttribute('r',Math.max(2.2,6-i*.6))});
+}
 
 /* ================================================================
    Frame loop.  The film is drawn at 24 pictures a second with the
@@ -1188,14 +1423,15 @@ function frame(t){
   const raw=(t-last)/1000;last=t;const dt=clamp(raw,0,.05);now+=dt;film+=dt;
   if(ptr.size&&pressId===null){idle+=dt;if(idle>.12)B.away=1}else if(idle){idle=0;B.back=.7}
   if(B.back>0&&(B.back-=dt)<=0)B.away=0;
-  followCoin();const moved=moveCam(dt)||jumped;jumped=false;
-  stepButton(dt);stepCoins(dt);stepEyes(dt);
+  followCoin(dt);const moved=moveCam(dt)||jumped;jumped=false;
+  stepButton(dt);stepCoins(dt);stepEyes(dt);poseAim();
   let dy=cam.yaw-B.yaw;B.yaw+=dy*(1-Math.exp(-dt*9));
   const pict=film>=1/24||redraw;let boiled=false;
   if(pict){film=redraw?0:film%(1/24);redraw=false;pic++;
     if(pic%2===0&&!calm){U.uBoil.value=(U.uBoil.value+1)%997;boiled=true;turb.setAttribute('seed',1+U.uBoil.value%4)}
+    shelfObj.position.x=shelfFront(clock)+P.len/2;
     poseButton();poseFinger();poseCoins()}
-  const busy=B.live||inTube.length||C.some(c=>c.on&&c.live);
+  const busy=true;                                          // the shelf never stops
   if(moved||dirty||boiled||(pict&&busy)){if(moved&&!pict)poseFlyers();render();dirty=false;
     // if the machine can't keep up, draw smaller rather than slower
     if((moved||busy)&&!fixed){seen++;took+=raw;if(raw>.024)slow++;if(seen>=50){const avg=took/seen;
@@ -1207,22 +1443,24 @@ function frame(t){
 function poseFlyers(){let f=0;for(const v of fly)if(v.w>0)f=1;if(f)poseCoins()}
 function placePress(){tv.set(0,COLLAR+D.springUp+D.rimH+.2,0);const r=1.1/(camera.position.distanceTo(tv)*Math.tan(camera.fov*deg/2))*innerHeight/2;tv.project(camera);const s=$('press').style;
   s.width=s.height='auto';s.left=(tv.x*.5+.5)*innerWidth-r+'px';s.top=(-tv.y*.5+.5)*innerHeight-r*.55+'px';s.width=r*2+'px';s.height=r*1.1+'px';
-  const h=$('hint'),x=(tv.x*.5+.5)*innerWidth,y=(-tv.y*.5+.5)*innerHeight,side=x-r*(r<100?3.5:1)-Math.min(innerWidth*.23,240)-14;if(h.classList.contains('off'))return;h.classList.toggle('cap',side<8);
-  h.style.transform=side<8?'rotate(-3deg)':`translate(${side}px,${y-h.offsetHeight*.78}px) rotate(-4deg)`}
+  const h=$('hint'),x=(tv.x*.5+.5)*innerWidth,y=(-tv.y*.5+.5)*innerHeight,side=x-r*(r<100?3.5:1)-Math.min(innerWidth*.23,240)-14;if(h.classList.contains('off'))return;h.classList.toggle('cap',side<8||hintStep>0);
+  h.style.transform=h.classList.contains('cap')?'rotate(-3deg)':`translate(${side}px,${y-h.offsetHeight*.78}px) rotate(-4deg)`}
 addEventListener('resize',resize);
-resize();setShot('close',true);moveCam(0);poseButton();poseFinger();placePress();started=true;
+resize();setShot(calm?'play':'close',true);moveCam(0);poseButton();poseFinger();placePress();started=true;
+paintSign();document.fonts?.load('158px "Covered By Your Grace"').then(paintSign,()=>{});
 /* When a new version of the page goes live the host reloads it; hand the coins across. */
 const hot=window.claude?.hot;
-const save=()=>({n:total,s:stacked,k:shot,m:!snd.on,c:C.filter(c=>c.on&&c.mode!=='tube').map(c=>[...(c.mode==='fly'?[c.end.x,c.end.y,c.end.z,c.qe.x,c.qe.y,c.qe.z,c.qe.w]:[c.p.x,c.p.y,c.p.z,c.q.x,c.q.y,c.q.z,c.q.w]).map(v=>+v.toFixed(3)),c.born])});
+const save=()=>({v:2,n:total,w:won,k:shot,m:!snd.on,c:C.filter(c=>c.on&&c.mode!=='tube').map(c=>[...(c.mode==='fly'?[c.end.x,c.end.y,c.end.z,c.qe.x,c.qe.y,c.qe.z,c.qe.w]:[c.p.x,c.p.y,c.p.z,c.q.x,c.q.y,c.q.z,c.q.w]).map(v=>+v.toFixed(3)),c.kind,c.bed?1:0])});
 hot?.snapshot?.(save);
 function restore(d){
-  if(!d||!Array.isArray(d.c)||!(d.n>0)||total)return;
-  d.c.slice(0,MAXC).forEach((a,i)=>{const c=C[i];c.on=true;c.mode='rest';c.p.set(a[0],a[1],a[2]);c.q.set(a[3],a[4],a[5],a[6]).normalize();c.born=a[7]||i;c.ag=.05;c.sq=1;c.loose=true;if(phys)embody(c)});
-  total=d.n;stacked=d.s||STACK;cursor=d.c.length%MAXC;$('n').textContent=total.toLocaleString('en');$('unit').textContent=total===1?'gold coin':'gold coins';$('tally').classList.remove('off');hintAt=2;$('hint').classList.add('off');
+  if(!d||d.v!==2||!Array.isArray(d.c)||total||loaded)return;
+  d.c.slice(0,MAXC).forEach((a,i)=>{const c=C[i];c.on=true;c.sink=false;c.mode='rest';c.p.set(a[0],a[1],a[2]);c.q.set(a[3],a[4],a[5],a[6]).normalize();c.kind=a[7]|0;c.bed=!!a[8];c.prize=!!c.kind&&c.p.y>P.bed-.3;c.rest=c.bed?24:0;c.born=++serial;c.ag=.05;c.sq=1;c.loose=true;if(phys)embody(c)});
+  total=d.n|0;won=d.w|0;cursor=d.c.length%MAXC;loaded=true;intro=0;if(total){tally();hintStep=2;hint('')}
   if(d.m)setSound(false);if(SHOTS[d.k])setShot(d.k,true);redraw=dirty=true}
 try{hot?.ready?hot.ready(restore):restore(hot?.data)}catch(e){console.info('Starting fresh.',e?.message||e)}
-loadPhysics().catch(e=>console.info('Physics engine unavailable, coins will heap on their own.',e?.message||e));
-window.machine={press,release,save,restore,shot:(k,cut)=>{userCam=false;setShot(k,cut)},cam,goal,state:{B,C,D,get total(){return total},get physics(){return!!phys},get quality(){return quality}}};
+loadPhysics().catch(e=>{console.info('Physics engine unavailable, coins will heap on their own.',e?.message||e);hintStep=2;hint('This browser blocks the physics, so the pusher can\u2019t push',200)});
+window.machine={press,release,cancel,fire,reset,snd,save,restore,shot:(k,cut)=>{userCam=false;shotPicked=true;setShot(k,cut)},cam,goal,
+  state:{B,C,D,P,aim,zones,lands,get total(){return total},get won(){return won},get physics(){return!!phys},get warm(){return warm},get starsDue(){return starDue.length},get quality(){return quality}}};
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
 </body>
